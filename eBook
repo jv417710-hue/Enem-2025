@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-book Interativo ENEM 2025</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+<div id="root" class="min-h-screen flex items-start justify-center p-4"></div>
+
+<script type="text/babel">
+const { useState } = React;
+
+// Matérias e tópicos
+const PARTS = [
+  {id:'p1',title:'Interpretação'}, {id:'p2',title:'Gramática'}, {id:'p3',title:'Figuras'},
+  {id:'p4',title:'Literatura'}, {id:'p5',title:'Artes & Mídias'}, {id:'p6',title:'Língua Estrangeira'},
+  {id:'p7',title:'Álgebra'}, {id:'p8',title:'Geometria'}, {id:'p9',title:'Probabilidade & Estatística'},
+  {id:'p10',title:'Matemática Financeira'}, {id:'p11',title:'Raciocínio Lógico'}, {id:'p12',title:'Física'},
+  {id:'p13',title:'Química'}, {id:'p14',title:'Biologia'}, {id:'p15',title:'História'}, {id:'p16',title:'Geografia'},
+  {id:'p17',title:'Filosofia & Sociologia'}, {id:'p18',title:'Redação'}
+];
+
+// Função para gerar 10 questões simuladas por tópico
+function generateQuestions(topic){
+  const qs = [];
+  for(let i=1;i<=10;i++){
+    qs.push({
+      id: topic+'q'+i,
+      text: `Questão ${i} de ${topic} (simulada nível ENEM)`,
+      options: {A:'Opção A', B:'Opção B', C:'Opção C', D:'Opção D', E:'Opção E'},
+      correct: 'C',
+      explanations: {A:'Errado',B:'Errado',C:'Correto',D:'Errado',E:'Errado'}
+    });
+  }
+  return qs;
+}
+
+// Geração das questões
+const DATA = {};
+PARTS.forEach(p => { DATA[p.id] = generateQuestions(p.id); });
+
+// Teoria por tópico
+const THEORY = {
+  p1:<div><h2>Interpretação</h2><p>Leitura crítica, identificação de ideia principal, inferências e implicações do texto.</p></div>,
+  p2:<div><h2>Gramática</h2><p>Concordância, regência, pontuação e uso correto da norma culta.</p></div>,
+  p3:<div><h2>Figuras de Linguagem</h2><p>Metáforas, hipérboles, ironia, antítese, personificação, comparação e outros recursos.</p></div>,
+  p4:<div><h2>Literatura</h2><p>Movimentos literários, autores clássicos e contemporâneos e análise de obras.</p></div>,
+  p5:<div><h2>Artes & Mídias</h2><p>Propaganda, análise de imagens, mídias digitais e estratégias persuasivas.</p></div>,
+  p6:<div><h2>Língua Estrangeira</h2><p>Compreensão de textos curtos em inglês/espanhol, vocabulário e interpretação.</p></div>,
+  p7:<div><h2>Álgebra</h2><p>Equações, inequações, funções e problemas contextualizados.</p></div>,
+  p8:<div><h2>Geometria</h2><p>Formas, áreas, perímetros, teorema de Pitágoras, volumes e sólidos geométricos.</p></div>,
+  p9:<div><h2>Probabilidade & Estatística</h2><p>Cálculo de probabilidades, médias, medianas, gráficos e interpretação de dados.</p></div>,
+  p10:<div><h2>Matemática Financeira</h2><p>Juros simples, compostos, descontos e aplicações financeiras.</p></div>,
+  p11:<div><h2>Raciocínio Lógico</h2><p>Sequências, lógica condicional, diagramas e deduções.</p></div>,
+  p12:<div><h2>Física</h2><p>Mecânica, energia, óptica, eletricidade e aplicações no cotidiano.</p></div>,
+  p13:<div><h2>Química</h2><p>Reações químicas, soluções, química orgânica e ambiental.</p></div>,
+  p14:<div><h2>Biologia</h2><p>Genética, evolução, ecologia, anatomia e fisiologia humana.</p></div>,
+  p15:<div><h2>História</h2><p>História do Brasil e mundial, revoluções, regimes políticos e sociedades.</p></div>,
+  p16:<div><h2>Geografia</h2><p>Geopolítica, cartografia, meio ambiente, população e globalização.</p></div>,
+  p17:<div><h2>Filosofia & Sociologia</h2><p>Ética, cidadania, sociedade, cultura, movimentos sociais e pensamento filosófico.</p></div>,
+  p18:<div><h2>Redação</h2><p>Estrutura (introdução, desenvolvimento, conclusão), competências exigidas, coerência, coesão e proposta de intervenção. Possíveis temas 2025: Sustentabilidade, inclusão social, educação digital, saúde mental, cidadania, diversidade cultural e desafios econômicos.</p></div>
+};
+
+// Componente principal
+function App() {
+  const [part,setPart] = useState('p1');
+  const [qIndex,setQIndex] = useState(0);
+  const [selected,setSelected] = useState(null);
+  const [showExplanation,setShowExplanation] = useState(false);
+  const [showTheory,setShowTheory] = useState(true);
+
+  const questions = DATA[part] || [];
+  const currentQ = questions[qIndex];
+
+  const handleSelect = (option)=>{
+    setSelected(option);
+    setShowExplanation(true);
+  };
+
+  const nextQ = ()=>{
+    setSelected(null);
+    setShowExplanation(false);
+    if(qIndex+1<questions.length) setQIndex(qIndex+1);
+  };
+
+  const prevQ = ()=>{
+    setSelected(null);
+    setShowExplanation(false);
+    if(qIndex>0) setQIndex(qIndex-1);
+  };
+
+  return (
+    <div className="w-full max-w-5xl bg-white p-6 rounded-lg shadow">
+      <h1 className="text-3xl font-bold mb-4 text-center">E-book Interativo ENEM 2025</h1>
+      <div className="flex overflow-x-auto mb-4 space-x-2">
+        {PARTS.map(p=>(
+          <button key={p.id} onClick={()=>{setPart(p.id); setQIndex(0); setSelected(null); setShowExplanation(false);}} 
+          className={`px-3 py-1 rounded ${part===p.id?'bg-blue-500 text-white':'bg-gray-200'}`}>
+            {p.title}
+          </button>
+        ))}
+      </div>
+      <div className="mb-4">
+        <button onClick={()=>setShowTheory(!showTheory)} className="px-3 py-1 bg-green-500 text-white rounded mb-2">{showTheory?'Ocultar Teoria':'Mostrar Teoria'}</button>
+        {showTheory && <div className="p-3 border rounded bg-gray-50">{THEORY[part]}</div>}
+      </div>
+      {currentQ && <div>
+        <p className="font-semibold mb-2">{currentQ.text}</p>
+        <div className="grid grid-cols-1 gap-2 mb-2">
+          {Object.entries(currentQ.options).map(([key,val])=>(
+            <button key={key} onClick={()=>handleSelect(key)} className={`px-3 py-2 border rounded text-left ${selected===key?'bg-blue-200':''}`}>
+              {key}: {val}
+            </button>
+          ))}
+        </div>
+        {showExplanation && <div className="p-3 border rounded bg-gray-50 mb-2">
+          {Object.entries(currentQ.explanations).map(([key,val])=>(<p key={key}><strong>{key}:</strong> {val}</p>))}
+        </div>}
+        <div className="flex justify-between mt-2">
+          <button onClick={prevQ} className="px-3 py-1 bg-gray-300 rounded">Anterior</button>
+          <button onClick={nextQ} className="px-3 py-1 bg-gray-300 rounded">Próxima</button>
+        </div>
+      </div>}
+      {!currentQ && <p>Nenhuma questão disponível para este tópico.</p>}
+    </div>
+  )
+}
+
+ReactDOM.render(<App/>, document.getElementById('root'));
+</script>
+
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</body>
+</html>
